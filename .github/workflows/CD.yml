@@ -1,0 +1,7 @@
+name: Cookii CD
+
+on:
+  workflow_run:
+    workflows: ["Cookii CI"]
+    types:
+      - completed
