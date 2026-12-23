@@ -1,0 +1,53 @@
+name: Cookii Auto Approve
+
+# 작성자가 아닌 2명 이상이 리뷰를 남기면 봇이 approve 한다.
+# 저장소 설정 필요: Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests"
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: auto-approve-${{ github.event.pull_request.number }}
+
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const params = { ...context.repo, pull_number: pr.number };
+            const reviews = await github.paginate(github.rest.pulls.listReviews, params);
+
+            const reviewers = new Set();
+            const decisions = new Map(); // 리뷰어별 마지막 approve / change request
+            let botApproved = false;
+
+            for (const review of reviews) {
+              const user = review.user;
+              if (!user) continue;
+              if (user.type === 'Bot') {
+                if (review.state === 'APPROVED' && review.commit_id === pr.head.sha) botApproved = true;
+                continue;
+              }
+              if (user.login === pr.user.login) continue;
+              if (review.state !== 'DISMISSED') reviewers.add(user.login);
+              if (['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)) {
+                decisions.set(user.login, review.state);
+              }
+            }
+
+            if (botApproved || reviewers.size < 2) return;
+            if ([...decisions.values()].includes('CHANGES_REQUESTED')) return;
+
+            await github.rest.pulls.createReview({
+              ...params,
+              commit_id: pr.head.sha,
+              event: 'APPROVE',
+              body: `리뷰어 ${reviewers.size}명 확인되어 자동 승인합니다.`,
+            });
