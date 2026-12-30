@@ -1,27 +1,23 @@
 package com.cookii.common.base;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
-import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import com.cookii.common.base.BaseCreatedEntity;
+import com.cookii.common.base.BaseEntity;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
+
 import lombok.Getter;
 
-// 모든 엔티티가 공통으로 갖는 생성·수정 시각
+// 생성·수정 시각을 모두 갖는 엔티티의 공통 부모
 @Getter
 @MappedSuperclass
-@EntityListeners(AuditingEntityListener.class)
-public abstract class BaseEntity {
-
-	@CreatedDate
-	@Column(nullable = false, updatable = false)
-	private LocalDateTime createdAt;
+public abstract class BaseEntity extends BaseCreatedEntity {
 
 	@LastModifiedDate
 	@Column(nullable = false)
-	private LocalDateTime updatedAt;
+	private Instant updatedAt;
 }
