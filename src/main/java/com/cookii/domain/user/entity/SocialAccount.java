@@ -5,7 +5,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
 
-import com.cookii.common.base.BaseCreatedEntity;
+import com.cookii.common.base.BaseEntity;
 import com.cookii.domain.user.enums.Provider;
 
 import jakarta.persistence.Column;
@@ -39,7 +39,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class SocialAccount extends BaseCreatedEntity {
+public class SocialAccount extends BaseEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

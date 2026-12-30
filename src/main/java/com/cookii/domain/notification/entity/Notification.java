@@ -5,7 +5,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
 
-import com.cookii.common.base.BaseCreatedEntity;
+import com.cookii.common.base.BaseEntity;
 import com.cookii.domain.notification.enums.NotificationActor;
 import com.cookii.domain.notification.enums.NotificationTargetType;
 import com.cookii.domain.user.entity.User;
@@ -35,7 +35,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class Notification extends BaseCreatedEntity {
+public class Notification extends BaseEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

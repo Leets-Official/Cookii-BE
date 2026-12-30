@@ -1,6 +1,6 @@
 package com.cookii.domain.cookie.entity;
 
-import com.cookii.common.base.BaseCreatedEntity;
+import com.cookii.common.base.BaseEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class QuestionTemplate extends BaseCreatedEntity {
+public class QuestionTemplate extends BaseEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

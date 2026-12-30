@@ -7,7 +7,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
 
-import com.cookii.common.base.BaseCreatedEntity;
+import com.cookii.common.base.BaseEntity;
 import com.cookii.domain.album.entity.AlbumRecord;
 import com.cookii.domain.cookie.enums.QuestionStatus;
 import com.cookii.domain.cookie.enums.QuestionType;
@@ -37,7 +37,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class Question extends BaseCreatedEntity {
+public class Question extends BaseEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

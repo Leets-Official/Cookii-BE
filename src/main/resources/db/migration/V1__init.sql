@@ -22,6 +22,7 @@ CREATE TABLE social_accounts (
   provider_user_id  VARCHAR(255) NOT NULL COMMENT '소셜 서비스의 회원 식별자',
   refresh_token_enc VARCHAR(1024) NULL COMMENT '탈퇴 시 소셜 연결 해제용. 암호화 저장',
   created_at        DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at        DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   UNIQUE KEY uk_social_provider (provider, provider_user_id),
   UNIQUE KEY uk_social_user (user_id),
   CONSTRAINT fk_social_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
@@ -34,6 +35,7 @@ CREATE TABLE term_agreements (
   version    VARCHAR(20) NOT NULL COMMENT '약관 버전',
   agreed     BOOLEAN     NOT NULL,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '동의 또는 철회 시각',
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   CONSTRAINT fk_term_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='약관 동의 이력';
 
@@ -46,6 +48,7 @@ CREATE TABLE auth_sessions (
   push_token         VARCHAR(255) NULL COMMENT 'FCM 토큰',
   expires_at         DATETIME(3)  NOT NULL,
   created_at         DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at         DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   UNIQUE KEY uk_session_user (user_id),
   UNIQUE KEY uk_session_refresh (refresh_token_hash),
   CONSTRAINT fk_session_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
@@ -69,6 +72,7 @@ CREATE TABLE connect_codes (
   code       CHAR(6)     NOT NULL COMMENT '숫자 6자리',
   purpose    VARCHAR(10) NOT NULL COMMENT 'INVITE, RESTORE',
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   UNIQUE KEY uk_connect_code (code),
   CONSTRAINT fk_code_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='커플 코드(초대·복구)';
@@ -145,6 +149,7 @@ CREATE TABLE album_records (
   captured_at       DATETIME(3)  NULL COMMENT '촬영 시각. 갤러리 사진에 정보가 없으면 NULL',
   place_name        VARCHAR(100) NULL COMMENT '동네 이름. 좌표는 저장하지 않음',
   created_at        DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at        DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   UNIQUE KEY uk_record_request (member_id, client_request_id),
   CONSTRAINT ck_record_media CHECK (
     (media_type = 'PHOTO' AND duration_ms IS NULL) OR
@@ -181,7 +186,8 @@ CREATE TABLE question_templates (
   id         BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
   content    VARCHAR(200) NOT NULL,
   active     BOOLEAN      NOT NULL DEFAULT TRUE,
-  created_at DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+  created_at DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='오늘의 쿠키 질문 은행';
 
 CREATE TABLE cookies (
@@ -192,6 +198,7 @@ CREATE TABLE cookies (
   opened_on    DATE        NULL COMMENT '둘 다 구워 질문이 열린 날',
   completed_at DATETIME(3) NULL COMMENT '둘 다 답한 시각',
   created_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   UNIQUE KEY uk_cookie_seq (couple_id, seq_no),
   UNIQUE KEY uk_cookie_day (couple_id, opened_on),
   CONSTRAINT fk_cookie_couple FOREIGN KEY (couple_id) REFERENCES couples (id) ON DELETE CASCADE
@@ -217,6 +224,7 @@ CREATE TABLE questions (
   source_captured_at DATETIME(3)  NULL COMMENT 'MEMORY 화면의 촬영 시각',
   source_label       VARCHAR(100) NULL COMMENT 'MEMORY 화면의 일정 이름 또는 장소',
   created_at         DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at         DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   active_cookie_id   BIGINT GENERATED ALWAYS AS (CASE WHEN status = 'ACTIVE' THEN cookie_id END) VIRTUAL COMMENT '쿠키당 유효 질문 1개 보장',
   UNIQUE KEY uk_question_active (active_cookie_id),
   CONSTRAINT fk_question_cookie FOREIGN KEY (cookie_id) REFERENCES cookies (id) ON DELETE CASCADE,
@@ -242,6 +250,7 @@ CREATE TABLE cookie_throws (
   sender_member_id BIGINT      NOT NULL,
   reason           VARCHAR(10) NOT NULL COMMENT 'BAKE(같이 굽자), ANSWER(답해 줘)',
   created_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   CONSTRAINT fk_throw_cookie FOREIGN KEY (cookie_id) REFERENCES cookies (id) ON DELETE CASCADE,
   CONSTRAINT fk_throw_member FOREIGN KEY (sender_member_id) REFERENCES couple_members (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='쿠키 던지기';
@@ -256,5 +265,6 @@ CREATE TABLE notifications (
   target_type VARCHAR(10) NULL COMMENT 'HOME, COOKIE, RECORD, SCHEDULE. 이동할 곳이 없으면 NULL',
   target_id   BIGINT      NULL,
   created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='알림 목록(30일 보관)';

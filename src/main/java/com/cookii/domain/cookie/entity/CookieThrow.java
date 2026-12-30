@@ -5,7 +5,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
 
-import com.cookii.common.base.BaseCreatedEntity;
+import com.cookii.common.base.BaseEntity;
 import com.cookii.domain.cookie.enums.ThrowReason;
 import com.cookii.domain.couple.entity.CoupleMember;
 
@@ -34,7 +34,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class CookieThrow extends BaseCreatedEntity {
+public class CookieThrow extends BaseEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

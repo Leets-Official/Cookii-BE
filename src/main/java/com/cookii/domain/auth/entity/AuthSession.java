@@ -7,7 +7,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
 
-import com.cookii.common.base.BaseCreatedEntity;
+import com.cookii.common.base.BaseEntity;
 import com.cookii.domain.auth.enums.Platform;
 import com.cookii.domain.user.entity.User;
 
@@ -40,7 +40,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class AuthSession extends BaseCreatedEntity {
+public class AuthSession extends BaseEntity {
 
 	@Id
 	@JdbcTypeCode(SqlTypes.CHAR)

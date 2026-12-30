@@ -5,7 +5,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
 
-import com.cookii.common.base.BaseCreatedEntity;
+import com.cookii.common.base.BaseEntity;
 import com.cookii.domain.couple.enums.CodePurpose;
 import com.cookii.domain.user.entity.User;
 
@@ -38,7 +38,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class ConnectCode extends BaseCreatedEntity {
+public class ConnectCode extends BaseEntity {
 
 	@Id
 	private Long userId;
