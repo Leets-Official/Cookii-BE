@@ -7,3 +7,10 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: false
+
+# 운영에서는 API 명세를 기본으로 노출하지 않는다
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
