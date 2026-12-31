@@ -22,13 +22,14 @@ import com.cookii.common.jwt.AuthTokenProvider;
 import com.cookii.common.status.error.ErrorStatus;
 import com.cookii.domain.auth.dto.response.VerifiedSocialIdentity;
 import com.cookii.domain.auth.entity.AuthSession;
-import com.cookii.domain.auth.entity.SocialAccount;
-import com.cookii.domain.auth.enums.SocialProvider;
 import com.cookii.domain.auth.repository.AuthSessionRepository;
 import com.cookii.domain.auth.repository.SocialAccountRepository;
 import com.cookii.domain.auth.service.SocialTokenVerifier;
+import com.cookii.domain.user.entity.SocialAccount;
 import com.cookii.domain.user.entity.User;
+import com.cookii.domain.user.enums.Provider;
 import com.jayway.jsonpath.JsonPath;
+import com.nimbusds.jose.JWEObject;
 import com.nimbusds.jose.crypto.DirectDecrypter;
 import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jwt.EncryptedJWT;
@@ -71,8 +72,8 @@ class SocialLoginApiTests {
 
 	@Test
 	void newUserReceivesOnlySignupToken() throws Exception {
-		when(socialTokenVerifier.verify(SocialProvider.GOOGLE, "provider-token"))
-				.thenReturn(new VerifiedSocialIdentity(SocialProvider.GOOGLE, "new-id", null));
+		when(socialTokenVerifier.verify(Provider.GOOGLE, "provider-token"))
+				.thenReturn(new VerifiedSocialIdentity(Provider.GOOGLE, "new-id", null));
 
 		String response = login()
 				.andExpect(status().isOk())
@@ -97,12 +98,12 @@ class SocialLoginApiTests {
 		entityManager.persist(user);
 		socialAccountRepository.saveAndFlush(SocialAccount.builder()
 				.user(user)
-				.provider(SocialProvider.GOOGLE)
+				.provider(Provider.GOOGLE)
 				.providerUserId("existing-id")
 				.build());
 
-		when(socialTokenVerifier.verify(SocialProvider.GOOGLE, "provider-token"))
-				.thenReturn(new VerifiedSocialIdentity(SocialProvider.GOOGLE, "existing-id", null));
+		when(socialTokenVerifier.verify(Provider.GOOGLE, "provider-token"))
+				.thenReturn(new VerifiedSocialIdentity(Provider.GOOGLE, "existing-id", null));
 
 		String firstResponse = login()
 				.andExpect(status().isOk())
@@ -133,8 +134,37 @@ class SocialLoginApiTests {
 	}
 
 	@Test
+	void existingAppleUserUpdatesEncryptedRefreshToken() throws Exception {
+		User user = User.builder().build();
+		entityManager.persist(user);
+		socialAccountRepository.saveAndFlush(SocialAccount.builder()
+				.user(user)
+				.provider(Provider.APPLE)
+				.providerUserId("apple-id")
+				.build());
+
+		when(socialTokenVerifier.verify(Provider.APPLE, "provider-token"))
+				.thenReturn(new VerifiedSocialIdentity(Provider.APPLE, "apple-id", "new-refresh-token"));
+
+		mockMvc.perform(post("/api/v1/auth/social/apple")
+						.contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.signupRequired").value(false));
+
+		// 공용 엔티티의 갱신 메서드로 변경한 토큰이 실제 DB에 암호화되어 저장되는지 확인한다.
+		entityManager.flush();
+		entityManager.clear();
+		SocialAccount account = socialAccountRepository.findByProviderAndProviderUserId(
+				Provider.APPLE, "apple-id").orElseThrow();
+		assertThat(account.getRefreshTokenEnc()).isNotEqualTo("new-refresh-token");
+		JWEObject encryptedToken = JWEObject.parse(account.getRefreshTokenEnc());
+		encryptedToken.decrypt(new DirectDecrypter(Base64.getDecoder().decode(TEST_ENCRYPTION_KEY)));
+		assertThat(encryptedToken.getPayload().toString()).isEqualTo("new-refresh-token");
+	}
+
+	@Test
 	void invalidProviderTokenReturnsUnauthorized() throws Exception {
-		when(socialTokenVerifier.verify(SocialProvider.GOOGLE, "provider-token"))
+		when(socialTokenVerifier.verify(Provider.GOOGLE, "provider-token"))
 				.thenThrow(new GeneralException(ErrorStatus.AUTH_INVALID_TOKEN));
 
 		login().andExpect(status().isUnauthorized())

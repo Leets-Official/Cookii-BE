@@ -1,6 +1,6 @@
 package com.cookii.domain.auth.dto.request;
 
-import com.cookii.domain.auth.enums.DevicePlatform;
+import com.cookii.domain.auth.enums.Platform;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -18,7 +18,7 @@ public record SocialLoginRequest(
 		String deviceId,
 
 		@NotNull(message = "기기 플랫폼이 필요합니다.")
-		DevicePlatform platform
+		Platform platform
 ) {
 	// 인증정보가 로그에 실수로 노출되지 않도록 반환값을 제한한다.
 	@Override

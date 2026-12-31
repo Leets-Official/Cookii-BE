@@ -31,7 +31,7 @@ import org.springframework.web.client.RestTemplate;
 import com.cookii.common.exception.GeneralException;
 import com.cookii.common.status.error.ErrorStatus;
 import com.cookii.domain.auth.dto.response.VerifiedSocialIdentity;
-import com.cookii.domain.auth.enums.SocialProvider;
+import com.cookii.domain.user.enums.Provider;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.nimbusds.jose.JOSEException;
@@ -91,7 +91,7 @@ public class SocialTokenVerifier {
 	}
 
 	// 제공자마다 정해진 인증 정보를 검증하고 고유 회원 식별자만 반환한다.
-	public VerifiedSocialIdentity verify(SocialProvider provider, String token) {
+	public VerifiedSocialIdentity verify(Provider provider, String token) {
 		try {
 			return switch (provider) {
 				case GOOGLE -> verifyGoogle(token);
@@ -117,7 +117,7 @@ public class SocialTokenVerifier {
 		Jwt jwt = googleDecoder.decode(token);
 		String subject = validateIdentity(jwt, googleClientId,
 				Set.of("https://accounts.google.com", "accounts.google.com"));
-		return new VerifiedSocialIdentity(SocialProvider.GOOGLE, subject, null);
+		return new VerifiedSocialIdentity(Provider.GOOGLE, subject, null);
 	}
 
 	// Kakao 서버에서 토큰의 앱 ID와 만료 여부를 확인한다.
@@ -135,7 +135,7 @@ public class SocialTokenVerifier {
 			throw new GeneralException(ErrorStatus.AUTH_INVALID_TOKEN);
 		}
 
-		return new VerifiedSocialIdentity(SocialProvider.KAKAO, info.id().toString(), null);
+		return new VerifiedSocialIdentity(Provider.KAKAO, info.id().toString(), null);
 	}
 
 	// Apple은 재사용할 수 없는 인가 코드를 서버에서 직접 교환한다.
@@ -164,7 +164,7 @@ public class SocialTokenVerifier {
 
 		Jwt jwt = appleDecoder.decode(info.idToken());
 		String subject = validateIdentity(jwt, appleClientId, Set.of(APPLE_ISSUER));
-		return new VerifiedSocialIdentity(SocialProvider.APPLE, subject, info.refreshToken());
+		return new VerifiedSocialIdentity(Provider.APPLE, subject, info.refreshToken());
 	}
 
 	// 공개키 검증 이후에도 발급자, 대상 앱, 유효기간, 고유 식별자를 확인한다.

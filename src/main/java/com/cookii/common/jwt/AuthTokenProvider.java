@@ -5,8 +5,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.Date;
 import java.util.HexFormat;
@@ -153,8 +151,8 @@ public class AuthTokenProvider {
 	}
 
 	// 세션 만료 시각은 UTC로 계산한다.
-	public LocalDateTime getRefreshTokenExpiresAt() {
-		return LocalDateTime.ofInstant(Instant.now().plusSeconds(refreshTokenSeconds), ZoneOffset.UTC);
+	public Instant getRefreshTokenExpiresAt() {
+		return Instant.now().plusSeconds(refreshTokenSeconds);
 	}
 
 	// Base64로 주입된 256비트 키만 허용한다.

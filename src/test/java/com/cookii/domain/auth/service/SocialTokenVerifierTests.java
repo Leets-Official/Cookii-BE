@@ -28,7 +28,7 @@ import org.springframework.web.client.RestClient;
 import com.cookii.common.exception.GeneralException;
 import com.cookii.common.status.error.ErrorStatus;
 import com.cookii.domain.auth.dto.response.VerifiedSocialIdentity;
-import com.cookii.domain.auth.enums.SocialProvider;
+import com.cookii.domain.user.enums.Provider;
 
 class SocialTokenVerifierTests {
 
@@ -66,9 +66,9 @@ class SocialTokenVerifierTests {
 		when(googleDecoder.decode("wrong-audience")).thenReturn(jwt("https://accounts.google.com", "other", "google-user"));
 		when(googleDecoder.decode("wrong-issuer")).thenReturn(jwt("https://other.example", GOOGLE_ID, "google-user"));
 
-		assertThat(verifier.verify(SocialProvider.GOOGLE, "valid").providerUserId()).isEqualTo("google-user");
-		assertInvalid(SocialProvider.GOOGLE, "wrong-audience");
-		assertInvalid(SocialProvider.GOOGLE, "wrong-issuer");
+		assertThat(verifier.verify(Provider.GOOGLE, "valid").providerUserId()).isEqualTo("google-user");
+		assertInvalid(Provider.GOOGLE, "wrong-audience");
+		assertInvalid(Provider.GOOGLE, "wrong-issuer");
 	}
 
 	@Test
@@ -84,8 +84,8 @@ class SocialTokenVerifierTests {
 						{"id":123456789,"app_id":9999,"expires_in":300}
 						""", MediaType.APPLICATION_JSON));
 
-		assertThat(verifier.verify(SocialProvider.KAKAO, "valid").providerUserId()).isEqualTo("123456789");
-		assertInvalid(SocialProvider.KAKAO, "wrong-app");
+		assertThat(verifier.verify(Provider.KAKAO, "valid").providerUserId()).isEqualTo("123456789");
+		assertInvalid(Provider.KAKAO, "wrong-app");
 		server.verify();
 	}
 
@@ -100,7 +100,7 @@ class SocialTokenVerifierTests {
 		when(appleDecoder.decode("apple-id-token"))
 				.thenReturn(jwt("https://appleid.apple.com", APPLE_ID, "apple-user"));
 
-		VerifiedSocialIdentity identity = verifier.verify(SocialProvider.APPLE, "authorization-code");
+		VerifiedSocialIdentity identity = verifier.verify(Provider.APPLE, "authorization-code");
 		assertThat(identity.providerUserId()).isEqualTo("apple-user");
 		assertThat(identity.providerRefreshToken()).isEqualTo("apple-refresh");
 		server.verify();
@@ -111,7 +111,7 @@ class SocialTokenVerifierTests {
 		SocialTokenVerifier unconfigured = new SocialTokenVerifier("", "", "", "", "", "",
 				"", client, googleDecoder, appleDecoder);
 
-		assertThatThrownBy(() -> unconfigured.verify(SocialProvider.GOOGLE, "token"))
+		assertThatThrownBy(() -> unconfigured.verify(Provider.GOOGLE, "token"))
 				.isInstanceOfSatisfying(GeneralException.class,
 						e -> assertThat(e.getErrorStatus()).isEqualTo(ErrorStatus.AUTH_NOT_CONFIGURED));
 	}
@@ -129,7 +129,7 @@ class SocialTokenVerifierTests {
 	}
 
 	// 다른 앱이나 발급자의 토큰이 거부되는지 확인한다.
-	private void assertInvalid(SocialProvider provider, String token) {
+	private void assertInvalid(Provider provider, String token) {
 		assertThatThrownBy(() -> verifier.verify(provider, token))
 				.isInstanceOfSatisfying(GeneralException.class,
 						e -> assertThat(e.getErrorStatus()).isEqualTo(ErrorStatus.AUTH_INVALID_TOKEN));

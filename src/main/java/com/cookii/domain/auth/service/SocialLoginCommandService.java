@@ -10,9 +10,9 @@ import com.cookii.domain.auth.converter.SocialLoginConverter;
 import com.cookii.domain.auth.dto.request.SocialLoginRequest;
 import com.cookii.domain.auth.dto.response.SocialLoginResponse;
 import com.cookii.domain.auth.dto.response.VerifiedSocialIdentity;
-import com.cookii.domain.auth.entity.SocialAccount;
-import com.cookii.domain.auth.enums.SocialProvider;
 import com.cookii.domain.auth.repository.SocialAccountRepository;
+import com.cookii.domain.user.entity.SocialAccount;
+import com.cookii.domain.user.enums.Provider;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,7 +28,7 @@ public class SocialLoginCommandService {
 	private final AuthSessionCommandService authSessionCommandService;
 
 	/** 소셜 인증 후 기존 회원과 신규 회원의 로그인 흐름을 분기한다. */
-	public SocialLoginResponse createSocialLogin(SocialProvider provider, SocialLoginRequest request) {
+	public SocialLoginResponse createSocialLogin(Provider provider, SocialLoginRequest request) {
 		authTokenProvider.validateConfiguration();
 		VerifiedSocialIdentity identity = socialTokenVerifier.verify(provider, request.token());
 
