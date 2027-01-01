@@ -15,7 +15,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.cookii.common.exception.GeneralException;
 import com.cookii.common.jwt.AuthTokenProvider;
@@ -90,6 +92,20 @@ class SocialLoginApiTests {
 		assertThat(signupToken.getJWTClaimsSet().getSubject()).isEqualTo("new-id");
 		assertThat(socialAccountRepository.count()).isZero();
 		assertThat(authSessionRepository.count()).isZero();
+	}
+
+	@Test
+	@Transactional(propagation = Propagation.NOT_SUPPORTED)
+	void externalVerificationRunsOutsideTransaction() throws Exception {
+		when(socialTokenVerifier.verify(Provider.GOOGLE, "provider-token"))
+				.thenAnswer(invocation -> {
+					// 테스트 자체의 트랜잭션 없이 실제 HTTP 진입 경로에서 외부 검증 시점을 확인한다.
+					assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
+					return new VerifiedSocialIdentity(Provider.GOOGLE, "new-id", null);
+				});
+
+		login().andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.signupRequired").value(true));
 	}
 
 	@Test

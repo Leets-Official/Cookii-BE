@@ -102,12 +102,26 @@ public class SocialTokenVerifier {
 			throw new GeneralException(ErrorStatus.AUTH_INVALID_TOKEN);
 		} catch (RestClientResponseException e) {
 			HttpStatusCode status = e.getStatusCode();
+			if (provider == Provider.KAKAO && status.value() == 400 && isKakaoProviderUnavailable(e)) {
+				throw new GeneralException(ErrorStatus.AUTH_PROVIDER_UNAVAILABLE);
+			}
 			if (status.value() == 400 || status.value() == 401 || status.value() == 403) {
 				throw new GeneralException(ErrorStatus.AUTH_INVALID_TOKEN);
 			}
 			throw new GeneralException(ErrorStatus.AUTH_PROVIDER_UNAVAILABLE);
 		} catch (JwtException | RestClientException e) {
 			throw new GeneralException(ErrorStatus.AUTH_PROVIDER_UNAVAILABLE);
+		}
+	}
+
+	// Kakao는 서버 내부 오류와 서비스 점검도 HTTP 400으로 반환한다.
+	private boolean isKakaoProviderUnavailable(RestClientResponseException exception) {
+		try {
+			KakaoError error = exception.getResponseBodyAs(KakaoError.class);
+			return error != null && error.code() != null && (error.code() == -1 || error.code() == -7);
+		} catch (RestClientException | IllegalStateException e) {
+			// 오류 본문을 읽을 수 없으면 기존 HTTP 상태 기준으로 처리한다.
+			return false;
 		}
 	}
 
@@ -244,6 +258,10 @@ public class SocialTokenVerifier {
 	@JsonIgnoreProperties(ignoreUnknown = true)
 	private record KakaoTokenInfo(Long id, @JsonProperty("app_id") Long appId,
 			@JsonProperty("expires_in") Integer expiresIn) {
+	}
+
+	@JsonIgnoreProperties(ignoreUnknown = true)
+	private record KakaoError(Integer code) {
 	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)

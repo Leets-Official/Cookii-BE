@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import java.nio.charset.StandardCharsets;
@@ -19,6 +20,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -86,6 +88,33 @@ class SocialTokenVerifierTests {
 
 		assertThat(verifier.verify(Provider.KAKAO, "valid").providerUserId()).isEqualTo("123456789");
 		assertInvalid(Provider.KAKAO, "wrong-app");
+		server.verify();
+	}
+
+	@Test
+	void kakaoDistinguishesProviderErrorsFromInvalidTokens() {
+		// 같은 HTTP 400 응답에서도 Kakao 오류 코드에 따라 다른 예외를 반환한다.
+		for (int code : List.of(-1, -7, -2)) {
+			server.expect(requestTo("https://kapi.kakao.com/v1/user/access_token_info"))
+					.andRespond(withStatus(HttpStatus.BAD_REQUEST)
+							.contentType(MediaType.APPLICATION_JSON)
+							.body("{\"code\":" + code + ",\"msg\":\"error\"}"));
+		}
+		server.expect(requestTo("https://kapi.kakao.com/v1/user/access_token_info"))
+				.andRespond(withStatus(HttpStatus.UNAUTHORIZED)
+						.contentType(MediaType.APPLICATION_JSON).body("{\"code\":-401}"));
+		server.expect(requestTo("https://kapi.kakao.com/v1/user/access_token_info"))
+				.andRespond(withStatus(HttpStatus.BAD_REQUEST)
+						.contentType(MediaType.APPLICATION_JSON).body("invalid json"));
+
+		for (int code : List.of(-1, -7)) {
+			assertThatThrownBy(() -> verifier.verify(Provider.KAKAO, "token"))
+					.isInstanceOfSatisfying(GeneralException.class,
+							e -> assertThat(e.getErrorStatus()).isEqualTo(ErrorStatus.AUTH_PROVIDER_UNAVAILABLE));
+		}
+		assertInvalid(Provider.KAKAO, "token");
+		assertInvalid(Provider.KAKAO, "token");
+		assertInvalid(Provider.KAKAO, "token");
 		server.verify();
 	}
 
