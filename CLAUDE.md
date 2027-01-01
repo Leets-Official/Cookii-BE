@@ -1,8 +1,9 @@
 # Cookii-BE
 
-Java 21, Spring Boot 4.2, Gradle, JPA. 로컬은 H2(`local` 프로필), 운영은 MySQL(`prod` 프로필).
+Java 21, Spring Boot 4.2, Gradle, JPA. 로컬(`local` 프로필)과 운영(`prod` 프로필) 모두 MySQL, Redis를 쓴다. 로컬은 Docker로 띄우고 테스트는 H2를 쓴다.
 
 ```bash
+docker compose up -d  # 로컬 MySQL, Redis
 ./gradlew build     # 빌드 + 테스트
 ./gradlew test
 ./gradlew bootRun

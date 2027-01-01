@@ -1,12 +1,14 @@
+# 실행 전에 docker compose up -d 로 MySQL, Redis를 띄운다
 spring:
   datasource:
-    url: jdbc:h2:mem:cookii;MODE=MySQL;DB_CLOSE_DELAY=-1
-    username: sa
-    password:
+    url: jdbc:mysql://localhost:${DB_PORT:3307}/cookii
+    username: ${DB_USERNAME:cookii}
+    password: ${DB_PASSWORD:cookii}
+  data:
+    redis:
+      host: localhost
+      port: ${REDIS_PORT:6379}
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
     show-sql: true
-  h2:
-    console:
-      enabled: true

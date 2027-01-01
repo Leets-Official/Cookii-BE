@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "ko-KR"
+
+reviews:
+  profile: "chill"
+  # 승인은 팀원과 auto-approve 워크플로우가 담당한다
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "develop"
+      - "main"
+  path_filters:
+    - "!gradle/wrapper/**"
+    - "!gradlew"
+    - "!gradlew.bat"
+  path_instructions:
+    - path: "src/main/java/**/controller/**"
+      instructions: |
+        Controller는 Service 하나만 참조한다. 요청 DTO는 @Valid로 검증하고 모든 응답은 ApiResponse를 쓴다.
+        PUT은 쓰지 않는다. 엔드포인트는 kebab-case 복수형이다.
+    - path: "src/main/java/**/service/**"
+      instructions: |
+        Service는 조회(QueryService)와 변경(CommandService)을 나누고, 메서드에 /** */ 주석을 단다.
+        @Transactional은 클래스에 선언하고 QueryService는 readOnly = true로 한다.
+        예외는 GeneralException(ErrorStatus.X)로 던진다.
+    - path: "src/main/java/**/entity/**"
+      instructions: |
+        @Setter를 쓰지 않는다. 연관관계는 명시하고 FetchType.LAZY를 기본으로 한다.
+        조회용 일반 인덱스는 개발 완료 후 일괄 적용하므로 지금은 요구하지 않는다.
+    - path: "src/main/resources/db/migration/**"
+      instructions: |
+        이미 적용된 마이그레이션 파일의 수정은 지적하고, 새 버전 파일을 추가하도록 안내한다.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "CLAUDE.md"
+      - ".claude/rules/*.md"
