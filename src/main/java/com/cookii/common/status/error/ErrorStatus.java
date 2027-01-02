@@ -21,7 +21,10 @@ public enum ErrorStatus implements BaseStatus {
 	AUTH_INVALID_PROVIDER("AUTH_400", HttpStatus.BAD_REQUEST, "지원하지 않는 소셜 로그인 제공자입니다."),
 	AUTH_INVALID_TOKEN("AUTH_401", HttpStatus.UNAUTHORIZED, "소셜 인증 정보가 유효하지 않습니다."),
 	AUTH_PROVIDER_UNAVAILABLE("AUTH_502", HttpStatus.BAD_GATEWAY, "소셜 인증 서버를 이용할 수 없습니다."),
-	AUTH_NOT_CONFIGURED("AUTH_503", HttpStatus.SERVICE_UNAVAILABLE, "소셜 로그인 설정이 준비되지 않았습니다.");
+	AUTH_NOT_CONFIGURED("AUTH_503", HttpStatus.SERVICE_UNAVAILABLE, "소셜 로그인 설정이 준비되지 않았습니다."),
+	COUPLE_NOT_FOUND("COUPLE_404", HttpStatus.NOT_FOUND, "연결된 커플을 찾을 수 없습니다."),
+	SCHEDULE_INVALID_TIME("SCHEDULE_400", HttpStatus.BAD_REQUEST, "일정 시간이 올바르지 않습니다. 시작과 종료는 5분 단위이고, 종료는 시작보다 늦어야 합니다."),
+	SCHEDULE_NOT_FOUND("SCHEDULE_404", HttpStatus.NOT_FOUND, "일정을 찾을 수 없습니다.");
 
 	private final String code;
 	private final HttpStatus httpStatus;
