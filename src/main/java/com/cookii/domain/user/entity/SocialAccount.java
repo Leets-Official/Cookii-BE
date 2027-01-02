@@ -60,4 +60,9 @@ public class SocialAccount extends BaseEntity {
 
 	@Column(length = 1024)
 	private String refreshTokenEnc;
+
+	// 소셜 연결 해제에 사용할 암호화된 토큰을 갱신한다.
+	public void updateRefreshToken(String refreshTokenEnc) {
+		this.refreshTokenEnc = refreshTokenEnc;
+	}
 }
