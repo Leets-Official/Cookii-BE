@@ -1,5 +1,6 @@
 -- V2: 기획 REC-01, REC-06, QST-03/04, CAL-09 스키마 반영
--- 기존 데이터가 있으면 1번 작업 전에 member_id, seq_no 를 먼저 채워야 합니다.
+-- 전제: record_prompts 테이블은 이 스크립트 실행 전 비어 있어야 합니다.
+-- 기존 행이 있다면 member_id와 seq_no를 먼저 채운 뒤 ALTER를 실행하세요.
 
 -- ── 1. record_prompts: 받는 구성원(member_id) · 알림 순번(seq_no) ──
 ALTER TABLE record_prompts
@@ -35,7 +36,6 @@ CREATE TABLE question_candidates (
   source_captured_at DATETIME(3)  NULL,
   source_label       VARCHAR(100) NULL,
   created_at         DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  KEY ix_candidate_pick (couple_id, type, id),
   CONSTRAINT fk_candidate_couple FOREIGN KEY (couple_id)
     REFERENCES couples (id) ON DELETE CASCADE,
   CONSTRAINT fk_candidate_record FOREIGN KEY (source_record_id)

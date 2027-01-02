@@ -69,7 +69,7 @@ class EntityMappingTests {
 		CoupleMember member = save(CoupleMember.builder().couple(couple).slot(1).user(user).build());
 		Schedule schedule = save(Schedule.builder().couple(couple).createdByMember(member).title("데이트")
 				.startAt(now).endAt(now.plusSeconds(3600)).build());
-		RecordPrompt prompt = save(RecordPrompt.builder().couple(couple).schedule(schedule).scheduledAt(now)
+		RecordPrompt prompt = save(RecordPrompt.builder().couple(couple).schedule(schedule).member(member).seqNo(1).scheduledAt(now)
 				.expiresAt(now.plusSeconds(300)).build());
 		AlbumRecord albumRecord = save(AlbumRecord.builder().couple(couple).member(member).prompt(prompt)
 				.clientRequestId(UUID.randomUUID().toString()).source(RecordSource.CAMERA).mediaType(MediaType.PHOTO)

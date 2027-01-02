@@ -22,7 +22,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -35,11 +34,7 @@ import lombok.NoArgsConstructor;
 
 // AI·추억 질문 후보. 뽑을 때 questions에 옮기고 삭제한다
 @Entity
-@Table(
-		name = "question_candidates",
-		indexes = {
-				@Index(name = "ix_candidate_pick", columnList = "couple_id,type,id")
-		})
+@Table(name = "question_candidates")
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
