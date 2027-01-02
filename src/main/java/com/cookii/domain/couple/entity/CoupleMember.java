@@ -75,4 +75,13 @@ public class CoupleMember {
 	private Instant joinedAt;
 
 	private Instant leftAt;
+
+	@Column(length = 20)
+	private String labelUs;
+
+	@Column(length = 20)
+	private String labelMe;
+
+	@Column(length = 20)
+	private String labelPartner;
 }

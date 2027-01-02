@@ -93,6 +93,9 @@ public class AlbumRecord extends BaseEntity {
 	@Column(nullable = false)
 	private LocalDate recordDate;
 
+	@Column(length = 50)
+	private String scheduleTitle;
+
 	private Instant capturedAt;
 
 	@Column(length = 100)
