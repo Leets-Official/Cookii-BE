@@ -1,6 +1,7 @@
 package com.cookii.domain.cookie.entity;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.OnDelete;
@@ -70,6 +71,8 @@ public class Question extends BaseEntity {
 	@JoinColumn(name = "source_record_id")
 	@OnDelete(action = OnDeleteAction.SET_NULL)
 	private AlbumRecord sourceRecord;
+
+	private LocalDate sourceRecordDate;
 
 	private Instant sourceCapturedAt;
 

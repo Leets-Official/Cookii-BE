@@ -9,6 +9,7 @@ import org.hibernate.type.SqlTypes;
 
 import com.cookii.domain.album.enums.PromptStatus;
 import com.cookii.domain.couple.entity.Couple;
+import com.cookii.domain.couple.entity.CoupleMember;
 import com.cookii.domain.schedule.entity.Schedule;
 
 import jakarta.persistence.Column;
@@ -21,7 +22,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
@@ -36,7 +36,7 @@ import lombok.NoArgsConstructor;
 @Table(
 		name = "record_prompts",
 		uniqueConstraints = {
-				@UniqueConstraint(name = "uk_prompt_schedule", columnNames = {"schedule_id"})
+				@UniqueConstraint(name = "uk_prompt_target", columnNames = {"schedule_id", "member_id", "seq_no"})
 		})
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -53,10 +53,18 @@ public class RecordPrompt {
 	@OnDelete(action = OnDeleteAction.CASCADE)
 	private Couple couple;
 
-	@OneToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "schedule_id")
 	@OnDelete(action = OnDeleteAction.SET_NULL)
 	private Schedule schedule;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "member_id", nullable = false)
+	@OnDelete(action = OnDeleteAction.CASCADE)
+	private CoupleMember member;
+
+	@Column(nullable = false)
+	private int seqNo;
 
 	@Enumerated(EnumType.STRING)
 	@JdbcTypeCode(SqlTypes.VARCHAR)
